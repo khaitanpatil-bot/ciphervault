@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CipherVault – Classical Cipher Workbench</title>
+<meta name="claude:search" content="CipherVault is a client-side classical cryptography workbench. Users encrypt or decrypt text with Caesar, Vigenère, Rail Fence and Columnar Transposition ciphers, with live key validation, a copy button and step-by-step visual breakdowns. Violet and cyan dark UI with a light theme. Similar to a cipher playground or CyberChef-style tool.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f3ff;--sf:#fff;--sf2:#f0ecff;--bd:#ddd6fe;--tx:#1e1b4b;--mu:#6b6699;--ac:#7c3aed;--ac2:#4f46e5;--out:#0e7490;--er:#e11d48;--hl:#b45309;--cell:#ede9fe;--fld:#faf8ff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0b1a;--sf:#151230;--sf2:#1c1940;--bd:#2f2a66;--tx:#ece9ff;--mu:#9d98cf;--ac:#8b5cf6;--ac2:#6366f1;--out:#22d3ee;--er:#fb7185;--hl:#fbbf24;--cell:#221e4d;--fld:#0a0818;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0b1a;--sf:#151230;--sf2:#1c1940;--bd:#2f2a66;--tx:#ece9ff;--mu:#9d98cf;--ac:#8b5cf6;--ac2:#6366f1;--out:#22d3ee;--er:#fb7185;--hl:#fbbf24;--cell:#221e4d;--fld:#0a0818;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background-image:radial-gradient(circle at 12% -10%,color-mix(in srgb,var(--ac) 24%,transparent),transparent 45%),radial-gradient(circle at 100% 0,color-mix(in srgb,var(--out) 12%,transparent),transparent 40%);background-attachment:fixed}
+button,select,input,textarea{font:inherit;color:inherit}
+textarea,.out,td,.chip,code,input#key{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+header{display:flex;align-items:center;gap:12px;padding:14px clamp(14px,4vw,40px);border-bottom:1px solid var(--bd)}
+.logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;flex:none}
+h1{margin:0;font-size:20px;line-height:1.2;display:flex;align-items:center;gap:8px}
+.ver{font:500 11px "JetBrains Mono",monospace;padding:3px 8px;border-radius:99px;border:1px solid var(--bd);background:var(--sf2);color:var(--out)}
+.sub{margin:0;color:var(--mu);font-size:13px}.sp{flex:1}
+main{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;padding:26px clamp(14px,4vw,40px);max-width:1280px;margin:0 auto;align-items:start}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:22px;box-shadow:0 14px 44px -24px color-mix(in srgb,var(--ac) 60%,transparent);min-width:0}
+.wide{grid-column:1/-1}
+.hd,.row,.foot,.btns{display:flex;align-items:center;gap:10px}
+.hd{justify-content:space-between;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+h2{margin:0;font-size:15px;letter-spacing:.04em;display:flex;align-items:center;gap:9px}
+h3{margin:18px 0 8px;font-size:13px;color:var(--mu);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--out);display:inline-block;flex:none}
+.dot.bad{background:var(--er)}
+label{font-weight:600;font-size:14px}
+.row{margin-bottom:8px}.row label{flex:1}
+.mu,.hint,.note{color:var(--mu);font-size:13px}
+.hint{margin:6px 0 0}.hint.bad{color:var(--er)}.note{margin:0 0 12px}
+.lnk{background:none;border:0;color:var(--mu);cursor:pointer;padding:4px}.lnk:hover{color:var(--tx)}
+.badge{font:500 11px "JetBrains Mono",monospace;padding:2px 8px;border-radius:6px;background:var(--sf2);color:var(--mu);border:1px solid var(--bd)}
+textarea,select,input#key{width:100%;background:var(--fld);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;outline:none}
+textarea{resize:vertical;min-height:130px;font-size:14px}
+select{font-size:14px;appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;height:46px}
+input#key{height:46px;font-size:15px}
+textarea:focus,select:focus,input#key:focus,.btn:focus-visible,.seg button:focus-visible{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 30%,transparent)}
+input#key.bad{border-color:var(--er)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.btns{margin-top:20px}.btns .btn{flex:1}
+.btn{border:1px solid var(--bd);background:var(--sf2);border-radius:12px;padding:12px 16px;cursor:pointer;font-weight:600;font-size:14px;min-height:44px;outline:none}
+.btn:hover:not(:disabled){border-color:var(--ac)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,var(--ac),var(--ac2));border-color:transparent;color:#fff}
+.btn.sm{padding:8px 12px;min-height:38px;font-weight:500}
+.seg{display:flex;background:var(--sf2);border:1px solid var(--bd);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;color:var(--mu);padding:7px 16px;border-radius:9px;font-weight:600;cursor:pointer;outline:none}
+.seg button.on{background:var(--ac);color:#fff}
+.out{min-height:170px;background:var(--fld);border:1px solid var(--bd);border-radius:14px;padding:16px;font-size:17px;color:var(--out);white-space:pre-wrap;word-break:break-word}
+.out.ph{color:var(--mu);font-style:italic;font-size:14px}
+.foot{justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);color:var(--mu);font:13px "JetBrains Mono",monospace}
+.foot span:first-child{display:flex;align-items:center;gap:8px}.foot .bad{color:var(--er)}
+.vizw{overflow-x:auto;padding-bottom:4px}
+table{border-collapse:separate;border-spacing:3px}
+td{min-width:32px;height:34px;text-align:center;background:var(--cell);border-radius:7px;font-size:14px;padding:0 5px}
+td.h{background:none;color:var(--mu);font:500 12px Inter,sans-serif;text-align:right;padding-right:10px;white-space:nowrap}
+td.on{background:var(--ac);color:#fff;font-weight:600}td.dim{color:var(--mu);opacity:.55}
+td.e{background:none;border:1px dashed var(--bd)}td.out{color:var(--out)}td.key{color:var(--hl);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;flex-direction:column;align-items:center;min-width:32px;max-width:100%;border-radius:8px;background:var(--cell);padding:4px 8px;font-size:14px;word-break:break-all}
+.chip i{font-style:normal;color:var(--mu);font-size:12px}.chip b{color:var(--out);font-weight:500}.chip.d{opacity:.5}
+.read{display:flex;gap:12px;align-items:baseline;margin:4px 0}.read span{color:var(--mu);font-size:12px;min-width:52px}.read code{color:var(--out);word-break:break-all}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:6px 16px 28px}
+@media(max-width:860px){main{grid-template-columns:1fr}.two{grid-template-columns:1fr}.btns{flex-direction:column}.btns .btn{width:100%}.sub{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>
+ <div><h1>CipherVault <span class="ver">V2.4</span></h1><p class="sub">Classical Cryptography &amp; Cipher Workbench</p></div>
+ <div class="sp"></div>
+ <button class="btn sm" id="sample">▶ Try Sample</button>
+ <button class="btn sm" id="theme" aria-label="Toggle light or dark theme">☀</button>
+</header>
+<main>
+ <section class="card">
+  <div class="hd"><h2><span class="dot"></span>INPUT &amp; CIPHER PARAMETERS</h2>
+   <div class="seg" role="group" aria-label="Mode"><button id="mEnc" class="on">Encrypt</button><button id="mDec">Decrypt</button></div></div>
+  <div class="row"><label for="inp" id="inLbl">Plaintext Message</label><span class="mu" id="cnt">0 chars</span><button class="lnk" id="clr">✕ Clear</button></div>
+  <textarea id="inp" placeholder="Type or paste your message here…"></textarea>
+  <div class="two">
+   <div><div class="row"><label for="alg">Encryption Algorithm</label></div><select id="alg"></select><p class="hint" id="aDesc"></p></div>
+   <div><div class="row"><label for="key" id="kLbl"></label><span class="badge" id="kBadge"></span></div><input id="key" autocomplete="off" spellcheck="false"><p class="hint" id="kHint" aria-live="polite"></p></div>
+  </div>
+  <div class="btns"><button class="btn primary" id="go">Convert (Encrypt)</button><button class="btn" id="swap">⇄ Use Output as Input</button></div>
+ </section>
+ <section class="card">
+  <div class="hd"><h2 id="oTitle">&gt;_ ENCRYPTED TEXT</h2><button class="btn sm" id="copy">⧉ Copy to Clipboard</button></div>
+  <div id="out" class="out ph" aria-live="polite"></div>
+  <div class="foot"><span id="stat"></span><span id="oCnt">0 chars</span></div>
+ </section>
+ <section class="card wide">
+  <div class="hd"><h2><span class="dot"></span>ALGORITHM VISUALIZATION</h2></div>
+  <div id="viz"></div>
+ </section>
+</main>
+<footer>All processing happens locally in your browser. Your text is never sent anywhere.</footer>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',CAP=48;
+const mod=(n,m)=>((n%m)+m)%m,isL=c=>/^[A-Za-z]$/.test(c),word=v=>/^[A-Za-z]+$/.test(v);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const vis=c=>c===' '?'␣':c==='\n'?'↵':c==='\t'?'⇥':c;
+const shiftCh=(c,k)=>{const b=c<'a'?65:97;return String.fromCharCode(b+mod(c.charCodeAt(0)-b+k,26))};
+const len=s=>[...s].length;
+const ALGOS={
+ caesar:{name:'Caesar Cipher',desc:'Monoalphabetic substitution cipher',label:'Shift Key (Integer)',badge:'INT',im:'numeric',def:'3',ph:'e.g. 3',hint:'Integer shift value (e.g., 3 shifts A → D). Negative values allowed.',check:v=>/^-?\d{1,9}$/.test(v)?null:'Enter a whole number, such as 3 or -5 (up to 9 digits).'},
+ vigenere:{name:'Vigenère Cipher',desc:'Polyalphabetic substitution cipher',label:'Keyword (Letters)',badge:'ABC',im:'text',def:'LEMON',ph:'e.g. LEMON',hint:'Letters only (e.g., LEMON). The key repeats along the text and skips non-letters.',check:v=>word(v)?null:'Use letters A–Z only: no spaces, digits or symbols.'},
+ rail:{name:'Rail Fence Cipher',desc:'Zig-zag transposition cipher',label:'Number of Rails',badge:'INT',im:'numeric',def:'3',ph:'2–20',hint:'Whole number of rails from 2 to 20 (e.g., 3).',check:v=>!/^\d+$/.test(v)?'Enter a whole number of rails, such as 3.':(+v<2||+v>20)?'Rails must be between 2 and 20.':null},
+ columnar:{name:'Columnar Transposition Cipher',desc:'Keyed matrix transposition cipher',label:'Keyword (Letters)',badge:'ABC',im:'text',def:'ZEBRAS',ph:'e.g. ZEBRAS',hint:'2–16 letters (e.g., ZEBRAS). Columns are read in alphabetical order of the key letters.',check:v=>!word(v)?'Use letters A–Z only: no spaces, digits or symbols.':(v.length<2||v.length>16)?'Keyword must be 2–16 letters long.':null}
+};
+let mode='enc',algo='caesar';const keys={};
+
+/* ---------- ciphers ---------- */
+const caesar=(t,k,dec)=>[...t].map(c=>isL(c)?shiftCh(c,dec?-k:k):c).join('');
+function vig(t,key,dec){const K=key.toUpperCase();let j=0;return [...t].map(c=>{if(!isL(c))return{c,r:c};const k=K[j++%K.length],s=(k.charCodeAt(0)-65)*(dec?-1:1);return{c,k,s,r:shiftCh(c,s)}})}
+const railIdx=(n,r)=>{const cy=2*(r-1);return Array.from({length:n},(_,i)=>{const p=i%cy;return p<r?p:cy-p})};
+function rail(t,r,dec){const ch=[...t],ix=railIdx(ch.length,r),ord=ch.map((_,i)=>i).sort((a,b)=>ix[a]-ix[b]||a-b);
+ if(!dec)return ord.map(i=>ch[i]).join('');
+ const o=[];ord.forEach((p,q)=>o[p]=ch[q]);return o.join('')}
+const colOrder=key=>{const K=key.toUpperCase();return [...K].map((_,i)=>i).sort((a,b)=>K[a]<K[b]?-1:K[a]>K[b]?1:a-b)};
+function col(t,key,dec){const ch=[...t],n=ch.length,w=key.length,ord=colOrder(key),h=Math.ceil(n/w),full=n%w||w;
+ if(!dec){let o='';ord.forEach(j=>{for(let r=0;r<h;r++){const i=r*w+j;if(i<n)o+=ch[i]}});return o}
+ const o=[];let p=0;ord.forEach(j=>{const L=j<full?h:h-1;for(let r=0;r<L;r++)o[r*w+j]=ch[p++]});return o.join('')}
+
+/* ---------- visualisation ---------- */
+const cell=(t,c='')=>`<td class="${c}">${esc(vis(t))}</td>`;
+const tbl=rows=>`<div class="vizw"><table>${rows.map(([h,cs])=>`<tr><td class="h">${h}</td>${cs.join('')}</tr>`).join('')}</table></div>`;
+const more=n=>n>CAP?`<p class="note">Showing the first ${CAP} characters of ${n}.</p>`:'';
+function vCaesar(t,k,dec){const s=dec?-k:k,ch=[...t],sg=(s<0?'−':'+')+Math.abs(s);
+ return `<p class="note">${dec?'Decrypting':'Encrypting'}: every letter is shifted by ${sg} (mod 26). Case is kept; spaces, digits and punctuation pass through.</p>`+
+ tbl([['Input',[...A].map(c=>cell(c))],['Output',[...A].map(c=>cell(shiftCh(c,s),'out'))]])+
+ `<h3>Character mapping</h3><div class="chips">${ch.slice(0,CAP).map(c=>{const l=isL(c);return `<span class="chip${l?'':' d'}"><i>${esc(vis(c))}</i><b>${esc(vis(l?shiftCh(c,s):c))}</b></span>`}).join('')}</div>`+more(ch.length)}
+function vVig(t,key,dec){const all=vig(t,key,dec),r=all.slice(0,CAP);
+ return `<p class="note">The keyword “${esc(key.toUpperCase())}” repeats under the letters (non-letters don’t use up a key letter). Each key letter gives a shift: A = 0, B = 1, … Z = 25${dec?', subtracted when decrypting':''}.</p>`+
+ tbl([['Input',r.map(x=>cell(x.c,x.k?'':'dim'))],['Key stream',r.map(x=>cell(x.k||'·',x.k?'key':'dim'))],['Shift',r.map(x=>x.k?cell((x.s<0?'−':'+')+Math.abs(x.s)):cell('—','dim'))],['Output',r.map(x=>cell(x.r,x.k?'out':'dim'))]])+more(all.length)}
+function vRail(t,r,dec,res){const p=[...(dec?res:t)],ix=railIdx(p.length,r),n=Math.min(p.length,CAP),rows=[];
+ for(let q=0;q<r;q++)rows.push(['Rail '+(q+1),p.slice(0,n).map((c,i)=>ix[i]===q?cell(c,'on'):cell('·','dim'))]);
+ return `<p class="note">${dec?'Ciphertext is laid back onto the zig-zag, then the plaintext is read left to right.':'Plaintext is written in a zig-zag across the rails, then read rail by rail.'} Spaces and punctuation travel along as ordinary characters.</p>`+tbl(rows)+more(p.length)+
+ `<h3>Read rail by rail</h3>`+Array.from({length:r},(_,q)=>`<div class="read"><span>Rail ${q+1}</span><code>${esc(p.filter((_,i)=>ix[i]===q).join(''))}</code></div>`).join('')}
+function vCol(t,key,dec,res){const p=[...(dec?res:t)],w=key.length,K=key.toUpperCase(),ord=colOrder(key),rank=[],h=Math.ceil(p.length/w);
+ ord.forEach((j,q)=>rank[j]=q+1);
+ const rows=[['Key',[...K].map(c=>cell(c,'key'))],['Read order',rank.map(x=>cell(String(x),'on'))]];
+ for(let r=0;r<Math.min(h,12);r++)rows.push(['Row '+(r+1),Array.from({length:w},(_,j)=>{const i=r*w+j;return i<p.length?cell(p[i]):cell('','e')})]);
+ const cols=ord.map((j,q)=>{let s='';for(let r=0;r<h;r++){const i=r*w+j;if(i<p.length)s+=p[i]}return `<span class="chip"><i>${q+1} · ${K[j]}</i><b>${esc(s||'—')}</b></span>`});
+ return `<p class="note">${dec?'The ciphertext is split into columns following the key order, which rebuilds the matrix; the plaintext is read row by row.':'Plaintext is written into the matrix row by row, then the columns are read in the alphabetical order of the key letters.'} Ties between repeated letters go left to right.</p>`+tbl(rows)+(h>12?`<p class="note">Showing the first 12 rows of ${h}.</p>`:'')+
+ `<h3>Columns in read order</h3><div class="chips">${cols.join('')}</div>`}
+
+/* ---------- UI ---------- */
+function status(msg,bad){$('stat').innerHTML=`<span class="dot${bad?' bad':''}"></span><span class="${bad?'bad':''}">${esc(msg)}</span>`}
+function reset(){const o=$('out');o.className='out ph';o.textContent=mode==='enc'?'The ciphertext will appear here after you click Convert…':'The decrypted plaintext will appear here after you click Convert…';status('Ready');$('oCnt').textContent='0 chars';$('viz').innerHTML='<p class="note">Convert a message to see how the cipher transforms it, step by step.</p>'}
+function check(){const v=$('key').value,c=ALGOS[algo],e=v===''?'A key is required.':c.check(v);$('kHint').textContent=e||c.hint;$('kHint').className='hint'+(e?' bad':'');$('key').setAttribute('aria-invalid',String(!!e));$('key').classList.toggle('bad',!!e);$('go').disabled=!!e;return e}
+function setMode(m){mode=m;const e=m==='enc';$('mEnc').classList.toggle('on',e);$('mDec').classList.toggle('on',!e);$('inLbl').textContent=e?'Plaintext Message':'Ciphertext Message';$('inp').placeholder=e?'Type or paste your message here…':'Paste the encrypted text you want to decrypt here…';$('go').textContent=e?'Convert (Encrypt)':'Convert (Decrypt)';$('oTitle').textContent=e?'>_ ENCRYPTED TEXT':'>_ DECRYPTED TEXT';reset()}
+function setAlgo(a){keys[algo]=$('key').value;algo=a;const c=ALGOS[a];$('aDesc').textContent=c.desc;$('kLbl').textContent=c.label;$('kBadge').textContent=c.badge;const k=$('key');k.value=keys[a]!==undefined?keys[a]:c.def;k.inputMode=c.im;k.placeholder=c.ph;check();reset()}
+function convert(){if(check())return;const t=$('inp').value;if(!t){status('Enter some text to convert.',1);return}
+ const v=$('key').value,dec=mode==='dec';let r,z;
+ if(algo==='caesar'){const k=parseInt(v,10);r=caesar(t,k,dec);z=vCaesar(t,k,dec)}
+ else if(algo==='vigenere'){r=vig(t,v,dec).map(x=>x.r).join('');z=vVig(t,v,dec)}
+ else if(algo==='rail'){r=rail(t,+v,dec);z=vRail(t,+v,dec,r)}
+ else{r=col(t,v,dec);z=vCol(t,v,dec,r)}
+ const o=$('out');o.className='out';o.textContent=r;status((dec?'Decrypted':'Encrypted')+' via '+ALGOS[algo].name);$('oCnt').textContent=len(r)+' chars';$('viz').innerHTML=z}
+const cnt=()=>{$('cnt').textContent=len($('inp').value)+' chars'};
+Object.entries(ALGOS).forEach(([k,c])=>$('alg').add(new Option(c.name,k)));
+$('alg').onchange=e=>setAlgo(e.target.value);
+$('key').addEventListener('input',()=>{check();reset()});
+$('key').addEventListener('keydown',e=>{if(e.key==='Enter')convert()});
+$('inp').addEventListener('input',cnt);
+$('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))convert()});
+$('go').onclick=convert;
+$('mEnc').onclick=()=>setMode('enc');$('mDec').onclick=()=>setMode('dec');
+$('clr').onclick=()=>{$('inp').value='';cnt();reset();$('inp').focus()};
+$('sample').onclick=()=>{$('inp').value='Attack at Dawn!';$('key').value=ALGOS[algo].def;setMode('enc');cnt();convert()};
+$('swap').onclick=()=>{if($('out').classList.contains('ph')){status('Convert something first.',1);return}const t=$('out').textContent;$('inp').value=t;setMode(mode==='enc'?'dec':'enc');cnt()};
+const CL=$('copy').textContent;
+$('copy').onclick=async()=>{const o=$('out');if(o.classList.contains('ph'))return;const t=o.textContent;
+ try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(_){}x.remove()}
+ $('copy').textContent='✓ Copied';setTimeout(()=>$('copy').textContent=CL,1400)};
+const isDark=()=>{const d=document.documentElement.dataset.theme;return d?d==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const icon=()=>{$('theme').textContent=isDark()?'☀':'☾'};
+$('theme').onclick=()=>{document.documentElement.dataset.theme=isDark()?'light':'dark';icon()};
+icon();setAlgo('caesar');setMode('enc');
+})();
+</script>
+</body>
+</html>
